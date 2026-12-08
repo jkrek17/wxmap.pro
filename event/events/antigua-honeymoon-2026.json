@@ -1,0 +1,74 @@
+{
+  "slug": "antigua-honeymoon-2026",
+  "title": "Antigua honeymoon",
+  "place": "Antigua, West Indies",
+  "lat": 17.07,
+  "lon": -61.8,
+  "tz": "America/Antigua",
+  "start": "2026-12-11T07:00",
+  "end": "2026-12-18T21:00",
+  "kind": "beach",
+  "marine": {
+    "points": [
+      {
+        "label": "Atlantic side",
+        "sub": "East: Half Moon, Long Bay",
+        "lat": 17.05,
+        "lon": -61.62
+      },
+      {
+        "label": "North coast",
+        "sub": "Jabberwock, Long Island",
+        "lat": 17.25,
+        "lon": -61.8
+      },
+      {
+        "label": "South coast",
+        "sub": "English Harbour, Pigeon Pt",
+        "lat": 16.92,
+        "lon": -61.78
+      },
+      {
+        "label": "Caribbean side",
+        "sub": "West: Dickenson to Valley Church",
+        "lat": 17.07,
+        "lon": -61.96
+      }
+    ],
+    "note": "Under east to east-northeast trade winds, the west and southwest beaches (Dickenson Bay, Runaway Bay, Jolly Harbour, Valley Church, Ffryes, Darkwood) sit in the lee and stay calm to moderate even on the roughest days. East-facing beaches (Half Moon Bay, Long Bay) take the full trade-wind swell; expect pounding surf and rip currents there from Sunday on. Trips to Barbuda and around the island cross open water."
+  },
+  "briefing": {
+    "issued": "2026-12-07T21:00",
+    "tzabbr": "AST",
+    "headline": "Warm and breezy all week: highs 81–85° and lows 75–79°, with brief trade-wind showers most days and no soaking rain or tropical systems in sight. Friday and Saturday are the calmest days on the water. From Sunday through Thursday the trade winds strengthen, the Atlantic side turns rough and boat trips get bumpy, while the west-coast beaches stay sheltered.",
+    "sections": [
+      {
+        "title": "Friday 11 and Saturday 12: the calm days",
+        "text": "**Lighter trade winds and the smallest seas of the week.** East wind 12–17 mph, gusts near 25 mph. Partly to mostly sunny, highs 82–85°. A few brief showers, mainly overnight and early morning; most last 5–15 minutes. Seas 5–7 ft on the Atlantic side and 4–6 ft in open water off the west and south coasts. **Saturday is the calmest day for a boat trip, snorkeling or a crossing to Barbuda.**"
+      },
+      {
+        "title": "Sunday 13 to Thursday 17: trade winds strengthen",
+        "text": "**Breezy to windy from the east-northeast,** 18–24 mph with gusts of 30–35 mph, strongest Monday and Tuesday. Still warm, highs 81–84°, and the breeze keeps it comfortable in the shade. Showers come a little more often on Sunday and Monday as the stronger wind arrives, but each one is brief and most days still have more sun than cloud. Seas build to 8–10 ft on the Atlantic side and 6–9 ft off the north coast; open water off the west and south coasts runs 6–8 ft. **Catamaran trips and the Barbuda crossing will be rough; plan beach days on the west and southwest coasts**, where the bays stay sheltered. Expect dangerous surf and rip currents on east-facing beaches."
+      },
+      {
+        "title": "Friday 18",
+        "text": "The trade winds begin to ease, to 13–18 mph, and seas slowly come down, though the Atlantic side stays choppy at 6–9 ft. Mostly sunny with a passing shower or two."
+      },
+      {
+        "title": "Rain",
+        "text": "No day looks like a washout. Showers are typical for December here (rain falls on about three of every four days, usually just minutes of it). The chance of 0.25 in or more on any one day is 25% or less all week, highest on Sunday and Monday. Showers favor the night and early morning and the east side of the island; the west coast is often sunny while a shower passes inland."
+      },
+      {
+        "title": "Sun, sea and UV",
+        "text": "Sunrise about 6:27 AM and sunset about 5:35 PM all week. The midday sun is very strong (UV index around 8 or higher from about 10 AM to 2 PM on clear days), and the breeze hides how fast skin burns: reef-safe sunscreen, a hat and shade over the middle of the day. Sea temperature is about 82–83°."
+      },
+      {
+        "title": "Best days",
+        "text": "**Boat trips, snorkeling, Barbuda:** Saturday, then Friday. **Any beach on the island:** Friday and Saturday. **Sunday to Thursday:** west and southwest beaches, inland outings and sunset views; Monday and Tuesday are the windiest."
+      }
+    ],
+    "confidence": "**Friday to Sunday: high.** **Monday to Wednesday: medium.** All forecasts bring the stronger trade winds; they differ by a few mph and about a foot of sea on how strong. **Thursday and Friday: low to medium.** When the wind eases is uncertain by about a day.",
+    "fans": "A deep low (about 970 mb) passes near Newfoundland on Saturday and keeps the pressure gradient over the northeast Caribbean slack on Friday and Saturday. Behind it a strong high (1032–1038 mb) builds near 38–39N, 45–58W from Sunday to Wednesday. In the ECMWF IFS 12Z run of 7 December the pressure difference from 27N to 17N along 60W grows from 2–4 mb on Friday and Saturday to 8–10 mb on Monday and Tuesday: a classic December trade-wind surge (the \"Christmas winds\"). It relaxes from Thursday as the high moves east and another low passes well north.\n\nWind at Antigua, daily mean, median member: GEFS 15–16 kt Friday and Saturday rising to 19 kt Monday and Tuesday; ECMWF ENS 12 kt rising to 16 kt; AIFS ENS 14–15 kt rising to 18 kt. ENS gusts peak at 27 kt median, 30 kt in the windiest tenth, Sunday to Tuesday.\n\nSeas from the wave ensembles (ECMWF ENS waves, 50 members; GEFS-Wave, 31 members), open water just off the east coast: chance the day's highest significant wave height tops 8 ft is 0–8% Friday and Saturday, 74% and 45% Monday, 82% and 65% Tuesday, 84% and 48% Wednesday, 74% and 39% Thursday, 66% and 26% Friday 18. ECMWF runs about a foot higher than GEFS from Tuesday on. Peak periods 8–9 s from the east to east-northeast: wind sea from the trades, with no long-period north swell of note in either ensemble.\n\nRain: the chance of 1 mm or more in a day at the nearest grid cell runs 50–95% across GEFS, ENS and AIFS ENS (wettest Sunday and Monday), and the chance of 5 mm or more is at most 25% (ENS Sunday). AIFS ENS is driest. Model temperatures over a 25 km grid cell run 1–3° below what beaches and inland spots reach; the highs above lean on the higher-resolution runs at the airport (IFS 9 km, GFS, ICON, UKMET: 82–86°) and the ERA5 normal high of 82°. The Atlantic hurricane season ended on 30 November and nothing tropical shows up in any of the runs.",
+    "open": true
+  }
+}

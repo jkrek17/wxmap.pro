@@ -390,3 +390,19 @@ body.sheet-open { overflow: hidden; }
   details > summary { min-height: 44px; display: flex; align-items: center; }
   input[type=range] { height: 44px; }
 }
+
+/* sea and beach */
+.seatable td.sea { text-align: left; }
+.seatable td.sea b { display: block; font: 600 .9375rem/1.2 var(--mono); }
+.seatable td.sea span { display: block; font-size: .75rem; color: var(--text-3); }
+.sea.calm { background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.sea.mod { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.sea.choppy { background: color-mix(in srgb, var(--warn) 16%, transparent); }
+.sea.rough { background: color-mix(in srgb, var(--err) 16%, transparent); }
+.sealegend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: .8125rem; color: var(--text-3); margin: 12px 0 4px; }
+.sealegend .sea { padding: 2px 8px; border-radius: var(--radius-sm); color: var(--text); font-weight: 500; }
+.seatable tbody tr:last-child th { background: none; }
+.seatable tbody td.sea.calm { background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.seatable tbody td.sea.mod { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.seatable tbody td.sea.choppy { background: color-mix(in srgb, var(--warn) 16%, transparent); }
+.seatable tbody td.sea.rough { background: color-mix(in srgb, var(--err) 16%, transparent); }
