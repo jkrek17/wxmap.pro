@@ -25,7 +25,8 @@
   ];
   var HV = 'temperature_2m,dew_point_2m,apparent_temperature,relative_humidity_2m,precipitation,precipitation_probability,snowfall,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code,uv_index,cape';
   var EV = 'temperature_2m,dew_point_2m,precipitation,snowfall,wind_gusts_10m';
-  var KIND_WORD = { stadium: 'Stadium', wedding: 'Wedding', outdoor: 'Outdoors', travel: 'Travel' };
+  var KIND_WORD = { stadium: 'Stadium', wedding: 'Wedding', outdoor: 'Outdoors', travel: 'Travel', beach: 'Beach and sea' };
+  var OMM = 'https://marine-api.open-meteo.com/v1/marine';
 
   // ---------- small helpers ----------
   function q(url, p) { return url + '?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&'); }
@@ -336,6 +337,7 @@
     renderSummary(ev, H, parts, U, hz, f);
     nwsAlerts(ev, f);
     chips(ev, f, U);
+    renderSea(ev);
     renderParts(ev, parts);
     renderCharts(ev, H, U);
     renderWear(ev, parts);
@@ -367,7 +369,7 @@
     if (b.confidence) h += '<p><b>Forecast confidence.</b> ' + md(b.confidence) + '</p>';
     if (b.fans) h += b.fans.split('\n\n').map(function (p) { return '<p class="small">' + md(p) + '</p>'; }).join('');
     var when = b.issued ? 'issued ' + fmt(b.issued, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + (b.tzabbr ? ' ' + b.tzabbr : '') : '';
-    var html = '<details class="fnote"' + (into ? '' : ' open') + '><summary>Forecaster discussion' + (when ? ' <span class="meta">' + when + '</span>' : '') + '</summary>' +
+    var html = '<details class="fnote"' + (into && !b.open ? '' : ' open') + '><summary>Forecaster discussion' + (when ? ' <span class="meta">' + when + '</span>' : '') + '</summary>' +
       (into ? '<p class="small muted">Written from the forecasts at that time. The summary above updates with every model run and takes precedence.</p>' : '') + h + '</details>';
     $('#s-brief').hidden = false;
     if (into) into.insertAdjacentHTML('beforeend', html); else $('#b-body').innerHTML = html;
@@ -405,12 +407,16 @@
     return a && b ? 'all day' : b ? 'from ' + hourWord(from) : a ? 'until ' + hourWord(to).toLowerCase() : hourSpan(from, to);
   }
   function partWord(p) { return { Overnight: 'overnight', Morning: 'in the morning', Afternoon: 'in the afternoon', Evening: 'in the evening' }[p.label]; }
+  // Brief showers: a good chance of some rain, but the middle forecast stays under 0.1 in and a
+  // soaking is unlikely. Trade-wind and summer showers last minutes, so "Rain 95%" would mislead.
+  function showery(er) { return er && er.chance >= 0.25 && er.med < 0.1 && er.soak < 0.3; }
   function rainPhrase(U, ps) {
     var er = ensRain(U, ps[0].from, ps[ps.length - 1].to);
     if (!er) return { text: 'dry', c: 0 };
     var code = ps.map(function (p) { return p.code; }).sort(bySev)[0];
     var words = chanceWords(er.chance, code >= 51 ? code : 61);
     if (!words) return { text: er.chance < 0.1 ? 'dry' : 'mostly dry', c: er.chance, dry: true };
+    if (showery(er)) return { text: (er.chance >= 0.55 ? 'a few brief passing showers' : 'a passing shower or two possible') + ' (' + Math.round(er.chance * 100) + '% chance of any; ' + Math.round(er.soak * 100) + '% chance of 0.25 in or more)', c: 0.5, showery: true };
     var wet = ps.filter(function (p) { return p.pop >= 0.3; });
     var ws = wet.map(partWord).filter(function (x, i, a) { return a.indexOf(x) === i; });
     var when = !ws.length || wet.length === ps.length ? '' : ws.length === 1 ? ', mainly ' + ws[0]
@@ -445,8 +451,18 @@
       if (kh.length) head = fmt(key.start, { weekday: 'long' }) + ' ' + hourSpan(key.start, key.end) + ': ' + tempPhrase(Math.min.apply(null, kts), Math.max.apply(null, kts)) +
         ', ' + (ker ? (chanceWords(ker.chance, 61) ? Math.round(ker.chance * 100) + '% chance of rain' : 'likely dry (' + Math.round(ker.chance * 100) + '% chance of rain)') : 'rain chance unavailable') + '.';
     }
-    var other = parts.filter(function (p) { return p.pop >= 0.55 && !(key && p.from < key.end && p.to > key.start); }).sort(function (a, b) { return b.pop - a.pop; })[0];
+    var other = parts.filter(function (p) { return p.pop >= 0.55 && !showery(ensRain(U, p.from, p.to)) && !(key && p.from < key.end && p.to > key.start); }).sort(function (a, b) { return b.pop - a.pop; })[0];
     if (other) head += (head ? ' ' : '') + chanceWords(other.pop, other.code >= 51 ? other.code : 61) + ' ' + fmt(other.day + 'T12:00', { weekday: 'long' }) + ' ' + other.label.toLowerCase() + ' (' + Math.round(other.pop * 100) + '%).';
+    if (!head && days.length > 2) {
+      // a trip of several days: one line for the whole stay
+      var all = H.filter(function (h) { return h.s >= ev.start && h.s <= ev.end; }), at = all.map(function (h) { return h.t; }).filter(function (x) { return x != null; });
+      var dr = days.map(function (d) { return ensRain(U, d.parts[0].from, d.parts[d.parts.length - 1].to); });
+      var nShow = dr.filter(function (r) { return showery(r); }).length, nWet = dr.filter(function (r) { return r && r.soak >= 0.3; }).length;
+      var gmax = Math.max.apply(null, all.map(function (h) { return h.gust || 0; }));
+      head = tempPhrase(Math.min.apply(null, at), Math.max.apply(null, at)).replace(/^./, function (c) { return c.toUpperCase(); }) + ' through the stay' +
+        (nWet ? ', with a soaking rain possible on ' + nWet + ' of ' + days.length + ' days' : nShow ? ', with brief passing showers on most days and no soaking rain in sight' : ', mostly dry') +
+        (gmax >= 25 ? '. Breezy at times, gusts to ' + Math.round(gmax / 5) * 5 + ' mph' : '') + '.';
+    }
     if (!head) head = texts[0] || '';
     var c = U.conf;
     var h = (hz.length ? '<ul class="hazards">' + hz.map(function (x) { return '<li class="' + x.level + '"><b>' + esc(x.title) + '</b> ' + esc(x.text) + '</li>'; }).join('') + '</ul>' : '') +
@@ -478,7 +494,8 @@
     var heavy = null;
     hs.forEach(function (h) { var b = block3(h.s), er = ensRain(U, b[0], b[1]); if (er && er.hi >= 0.5 && (!heavy || er.hi > heavy.er.hi)) heavy = { h: h, er: er }; });
     if (heavy) out.push({ level: 'watch', title: 'Heavy rain possible.', text: 'The wettest forecasts show ' + inch(heavy.er.hi) + ' in or more in 3 hours ' + when(heavy.h) + '. Expect ponding on roads and grass.' });
-    var tst = hs.filter(function (h) { return h.code >= 95 || (h.cape >= 800 && h.pop >= 0.3); });
+    var capeMin = Math.abs(ev.lat) < 25 ? 1500 : 800;   // tropical sea air holds CAPE without thunder
+    var tst = hs.filter(function (h) { return h.code >= 95 || (h.cape >= capeMin && h.pop >= 0.3); });
     if (tst.length) out.push({ level: 'watch', title: 'Thunderstorms possible.', text: when(tst[0]).replace(/^./, function (c) { return c.toUpperCase(); }) + '. Head indoors when thunder is heard.' });
     var ice = hs.filter(function (h) { return [56, 57, 66, 67].indexOf(h.code) >= 0; });
     if (ice.length) out.push({ level: 'warn', title: 'Freezing rain possible.', text: when(ice[0]).replace(/^./, function (c) { return c.toUpperCase(); }) + '. Roads, steps and walkways may be icy.' });
@@ -516,6 +533,9 @@
     var words = chanceWords(pop, precipCode);
     if (!words && code >= 51) code = hs.some(function (h) { return h.cloud > 70; }) ? 3 : 2;
     if (words && code < 51) code = precipCode;
+    var days = (D(to) - D(from)) / 86400000;
+    var brief = words && er && (days > 2 ? er.med / days < 0.1 : showery(er));
+    if (brief) { words = 'Passing showers'; code = 80; }
     var w = Wear.advise(wearHours(hs), { kind: ev.kind, pop: pop, rain: er ? er.med : null });
     var ts = hs.map(function (h) { return h.t; });
     var night = hs.filter(function (h) { return h.night; }).length > hs.length / 2;
@@ -531,7 +551,7 @@
         '<p class="cond">' + (words || WxIcons.words(code, night)) + ' · feels ' + r0(w.fLo) + (Math.round(w.fHi) !== Math.round(w.fLo) ? '–' + r0(w.fHi) : '') + '°</p></div>' +
       '</div>' +
       '<dl class="glance-stats">' +
-        stat('Chance of rain', Math.round(pop * 100) + '%', pop >= 0.55 ? 'warn' : '', 'at any time, ' + span) +
+        stat(brief ? 'Chance of a shower' : 'Chance of rain', Math.round(pop * 100) + '%', pop >= 0.55 && !brief ? 'warn' : '', brief ? 'at some point, ' + span + '; most are brief' : 'at any time, ' + span) +
         stat('Rain amount', amt, '', er && er.hi >= 0.01 ? '8 in 10 forecasts fall in this range' : 'none expected') +
         stat('Wind', r0(mean(hs.map(function (h) { return h.wind; }))) + ' mph', '', 'gusts ' + r0(Math.max.apply(null, hs.map(function (h) { return h.gust || 0; })))) +
         stat('Wear', w.title, '', w.items.slice(0, 2).join(', ')) +
@@ -906,6 +926,53 @@
   }
 
   // ---------- sun ----------
+  // ---------- sea and beach ----------
+  // ev.marine: { points: [{ label, sub, lat, lon }], note }. Open-water wave height off each coast from
+  // the ECMWF and NOAA wave models (Open-Meteo marine), the day's highest, averaged over the two.
+  var SEA_MODELS = [{ id: 'ecmwf_wam025', name: 'ECMWF' }, { id: 'ncep_gfswave025', name: 'NOAA' }];
+  function seaClass(ft) { return ft == null ? ['', '–'] : ft < 3 ? ['calm', 'Calm'] : ft < 5 ? ['mod', 'Moderate'] : ft < 7 ? ['choppy', 'Choppy'] : ['rough', 'Rough']; }
+  function renderSea(ev) {
+    var m = ev.marine; if (!m || !m.points || !m.points.length) return;
+    var sec = $('#s-sea'); sec.hidden = false; syncTabs();
+    var days = []; for (var d = ev.start.slice(0, 10); d <= ev.end.slice(0, 10); d = addH(d + 'T00:00', 24).slice(0, 10)) days.push(d);
+    var p = { latitude: m.points.map(function (x) { return x.lat; }).join(','), longitude: m.points.map(function (x) { return x.lon; }).join(','),
+      hourly: 'wave_height,swell_wave_height,swell_wave_period,swell_wave_direction,wave_direction,sea_surface_temperature',
+      models: SEA_MODELS.map(function (x) { return x.id; }).join(','), timezone: ev.tz, length_unit: 'imperial', start_date: days[0], end_date: days[days.length - 1] };
+    getJSON(q(OMM, p)).then(function (j) {
+      var locs = Array.isArray(j) ? j : [j], sst = [];
+      var cells = locs.map(function (L) {
+        var h = L.hourly || {}, t = h.time || [];
+        return days.map(function (d) {
+          var idx = []; t.forEach(function (s, i) { if (s.slice(0, 10) === d) idx.push(i); });
+          var per = SEA_MODELS.map(function (sm) {
+            var w = h['wave_height_' + sm.id] || [], vals = idx.map(function (i) { return w[i]; }).filter(function (x) { return x != null; });
+            return vals.length ? Math.max.apply(null, vals) : null;
+          });
+          var got = per.filter(function (x) { return x != null; });
+          var dirs = idx.map(function (i) { return (h['wave_direction_ecmwf_wam025'] || [])[i]; }).filter(function (x) { return x != null; });
+          var dir = dirs.length ? (Math.atan2(sum(dirs.map(function (a) { return Math.sin(a * Math.PI / 180); })), sum(dirs.map(function (a) { return Math.cos(a * Math.PI / 180); }))) * 180 / Math.PI + 360) % 360 : null;
+          var per2 = idx.map(function (i) { return (h['swell_wave_period_ncep_gfswave025'] || [])[i]; }).filter(function (x) { return x != null; });
+          idx.forEach(function (i) { SEA_MODELS.forEach(function (sm) { var v = (h['sea_surface_temperature_' + sm.id] || [])[i]; if (v != null) sst.push(v); }); });
+          return { ft: got.length ? mean(got) : null, lo: got.length ? Math.min.apply(null, got) : null, hi: got.length ? Math.max.apply(null, got) : null, dir: dir, per: per2.length ? median(per2) : null };
+        });
+      });
+      var head = '<tr><th scope="col">Day</th>' + m.points.map(function (x) { return '<th scope="col">' + esc(x.label) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</th>'; }).join('') + '</tr>';
+      var body = days.map(function (d, k) {
+        return '<tr><th scope="row">' + fmt(d + 'T12:00', { weekday: 'short' }) + ' <small>' + fmt(d + 'T12:00', { month: 'short', day: 'numeric' }) + '</small></th>' + cells.map(function (c) {
+          var x = c[k], cl = seaClass(x.ft);
+          if (x.ft == null) return '<td class="sea">–</td>';
+          var rng = Math.round(x.lo) !== Math.round(x.hi) ? Math.round(x.lo) + '–' + Math.round(x.hi) : String(Math.round(x.ft));
+          return '<td class="sea ' + cl[0] + '" title="' + esc('ECMWF and NOAA wave models; from ' + compass(x.dir) + (x.per ? ', ' + Math.round(x.per) + ' s' : '')) + '"><b>' + rng + ' ft</b><span>' + cl[1] + (x.dir != null ? ' · ' + compass(x.dir) : '') + '</span></td>';
+        }).join('') + '</tr>';
+      }).join('');
+      var sstF = sst.length ? mean(sst) * 9 / 5 + 32 : null;   // sea temperature comes in °C
+      $('#sea').innerHTML = '<div class="tablewrap"><table class="mtable seatable"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
+        '<p class="sealegend"><span class="sea calm">Calm</span> under 3 ft <span class="sea mod">Moderate</span> 3–5 ft <span class="sea choppy">Choppy</span> 5–7 ft <span class="sea rough">Rough</span> 7 ft and up</p>' +
+        '<p class="small muted">Highest wave height of the day in open water just off each coast (ECMWF and NOAA wave models), with the direction the waves come from. Bays sheltered from that direction are much calmer; beaches facing it get the surf.' + (sstF != null ? ' Sea temperature about ' + Math.round(sstF) + '°F.' : '') + '</p>' +
+        (m.note ? '<p class="small">' + md(m.note) + '</p>' : '');
+    }).catch(function () { $('#sea').innerHTML = '<p class="small muted">Wave forecasts are not available right now.</p>'; });
+  }
+
   function renderSun(ev, f) {
     var off = f.det ? f.det.utc_offset_seconds : null;
     if (off == null) {   // no forecast (too far out): take the offset from the time zone
