@@ -32,4 +32,24 @@ assert(az > 120 && az < 160, 'morning azimuth ' + az);
 // sun elevation: Philadelphia, 21 Nov 2026 solar noon ~ 16:46 UTC, about 30 degrees
 const el = W.sunElevation(new Date(Date.UTC(2026, 10, 21, 16, 46)), 39.9, -75.17);
 assert(Math.abs(el - 30) < 1, 'noon elevation ' + el);
+// packing list for a trip: types and layers over the whole stay, no counts
+const part = (day, label, h, o, lo, hi) => Object.assign({ day, label, lo, hi, night: label === 'Overnight', ph: (o && o.ph) || 'rain' },
+  { wear: W.advise([h], Object.assign({ pop: h.pop }, o || {})) });
+const beachDay = d => [part(d, 'Afternoon', { t: 85, td: 72, at: 92, cloud: 30, gust: 18, elev: 60, uv: 10, pop: 0.4 }),
+  part(d, 'Overnight', { t: 75, td: 70, at: 78, cloud: 30, gust: 12, elev: -30, uv: 0, pop: 0.3 })];
+const trip = W.pack([].concat(beachDay('2026-12-11'), beachDay('2026-12-12'), beachDay('2026-12-13')), { sst: 81, roughDays: 1 });
+const labels = trip.groups.flatMap(g => g.items.map(i => i.label));
+assert(labels.includes('Swimsuit') && labels.includes('Sunscreen, SPF 30 or higher') && labels.includes('Light rain layer or travel umbrella'), labels.join('|'));
+assert(!labels.some(l => /coat|jacket|gloves/i.test(l)), 'no cold gear in the tropics: ' + labels.join('|'));
+assert(labels.includes('Motion-sickness remedy for boat trips'));
+assert(trip.groups.every(g => g.items.every(i => i.why && !/\d+ (shirts|pairs|tops)/.test(i.label))), 'every item has a reason and no counts');
+assert(/over 3 days/.test(trip.line) && /°F/.test(trip.line) && /sea about 81°F/.test(trip.line), trip.line);
+// a cold snowy trip: coat supersedes lighter jackets, boots and ice grips, no swimsuit
+const ice = W.pack([part('2026-12-20', 'Afternoon', { t: 34, td: 30, at: 26, cloud: 100, gust: 35, elev: 5, uv: 1, pop: 0.9 }, { ph: 'snow', snow: 2, rain: 0.2 }, 30, 35),
+  part('2026-12-21', 'Overnight', { t: 20, td: 10, at: 8, cloud: 50, gust: 25, elev: -20, uv: 0, pop: 0.1 }, { ph: 'snow' })]);
+const il = ice.groups.flatMap(g => g.items.map(i => i.label));
+assert(il.includes('Heavy winter coat') && !il.includes('Winter coat') && !il.includes('Warm jacket'), il.join('|'));
+assert(il.includes('Insulated waterproof boots') && !il.includes('Waterproof boots') && il.includes('Ice grips for shoes') && il.includes('Windproof outer layer'), il.join('|'));
+assert(!il.includes('Hooded rain jacket') && !il.includes('Swimsuit'), il.join('|'));
+assert(W.pack([]) === null);
 console.log('wear rules: ok');
