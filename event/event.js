@@ -68,9 +68,19 @@
   function bySev(a, b) { return (SEV[b] != null ? SEV[b] : b) - (SEV[a] != null ? SEV[a] : a); }
   function isSnow(c) { return (c >= 71 && c <= 77) || c === 85 || c === 86; }
   function frac(a, thr) { return a.length ? a.filter(function (x) { return x >= thr; }).length / a.length : 0; }
-  // NWS wording for a chance of precipitation.
-  function chanceWords(c, code) {
-    var what = isSnow(code) ? 'snow' : (code >= 80 && code <= 82) || (code >= 95) ? 'showers' : 'rain';
+  // Precipitation type for a window: 'rain', 'snow' or 'mix' (rain and snow). Words follow it.
+  function phWord(ph, showers) { return ph === 'snow' ? (showers ? 'snow showers' : 'snow') : ph === 'mix' ? (showers ? 'rain and snow showers' : 'rain and snow') : (showers ? 'showers' : 'rain'); }
+  function phOr(ph) { return ph === 'snow' ? 'snow' : ph === 'mix' ? 'rain or snow' : 'rain'; }
+  // Move a model weather code onto the chosen type so the icon agrees with the words.
+  var TO_SNOW = { 51: 71, 53: 71, 55: 73, 61: 71, 63: 73, 65: 75, 80: 85, 81: 85, 82: 86 };
+  var TO_RAIN = { 71: 61, 73: 63, 75: 65, 77: 61, 85: 80, 86: 81 };
+  function codeFor(code, ph) { return ph === 'snow' && TO_SNOW[code] ? TO_SNOW[code] : ph === 'rain' && TO_RAIN[code] ? TO_RAIN[code] : code; }
+  // Snow depth in inches, rounded the way a forecast says it.
+  function snowIn(x) { return x == null ? '–' : x < 0.95 ? (x < 0.05 ? '0' : x.toFixed(1)) : x < 3 ? String(Math.round(x * 2) / 2) : String(Math.round(x)); }
+  // NWS wording for a chance of precipitation. ph (rain, snow, mix) wins over the weather code.
+  function chanceWords(c, code, ph) {
+    var shw = (code >= 80 && code <= 86) || code >= 95;
+    var what = ph ? (ph === 'rain' ? (shw ? 'showers' : 'rain') : phWord(ph)) : isSnow(code) ? 'snow' : shw ? 'showers' : 'rain';
     if (c >= 0.8) return what.charAt(0).toUpperCase() + what.slice(1);
     if (c >= 0.55) return what.charAt(0).toUpperCase() + what.slice(1) + ' likely';
     if (c >= 0.25) return 'Chance of ' + what;
@@ -216,17 +226,47 @@
   // Rain over a window from the ensembles: each member is wet or dry over the whole window,
   // and each system (GEFS, ECMWF ENS, AIFS ENS) counts equally.
   // {chance (0.01 in or more), soak (0.25 in or more), med, lo, hi (10th and 90th percentile totals), n, sys}
+  // All of those are liquid (rain plus melted snow). Snow: smed, slo, shi (inches of snow),
+  // ssoak (2 in of snow or more), sf (share of the liquid that falls as snow) and ph (rain, snow, mix).
   function ensRain(U, from, to) {
     var key = from + to; U.rc = U.rc || {};
     if (key in U.rc) return U.rc[key];
     var jj = winIdx(U.etime, from, to), per = [];
     if (jj.length) Object.keys(U.E).forEach(function (k) {
       var P = U.E[k].precipitation; if (!P) return;
+      var S = snowCols(U.E[k]);
       var tot = P.map(function (c) { return sum(jj.map(function (j) { return c[j]; })); });
-      per.push({ k: k, n: tot.length, chance: frac(tot, 0.01), soak: frac(tot, 0.25), med: pct(tot, 0.5), lo: pct(tot, 0.1), hi: pct(tot, 0.9) });
+      var stot = S.map(function (c) { return sum(jj.map(function (j) { return c[j]; })); });
+      var T = U.E[k].temperature_2m, tm = T ? median(T.map(function (c) { return mean(jj.map(function (j) { return c[j]; })); })) : null;
+      per.push({ k: k, n: tot.length, chance: frac(tot, 0.01), soak: frac(tot, 0.25), med: pct(tot, 0.5), lo: pct(tot, 0.1), hi: pct(tot, 0.9),
+        smed: pct(stot, 0.5), slo: pct(stot, 0.1), shi: pct(stot, 0.9), ssoak: frac(stot, 2), liq: sum(tot), sliq: sum(stot) / SNOW_RATIO, tm: tm });
     });
     var m = function (f) { return mean(per.map(function (p) { return p[f]; })); };
-    return (U.rc[key] = per.length ? { chance: m('chance'), soak: m('soak'), med: m('med'), lo: m('lo'), hi: m('hi'), n: sum(per.map(function (p) { return p.n; })), sys: per } : null);
+    if (!per.length) return (U.rc[key] = null);
+    var liq = sum(per.map(function (p) { return p.liq / p.n; })), sf = liq > 0.0005 ? Math.min(1, sum(per.map(function (p) { return p.sliq / p.n; })) / liq) : null;
+    var tm = m('tm');
+    // Snow share of the liquid decides, but well below freezing it is snow and well above it is
+    // rain whatever a light-precipitation ratio says. With no precipitation, the temperature decides.
+    var ph = tm != null && tm <= 30 ? 'snow' : tm != null && tm >= 40 ? 'rain'
+      : sf != null ? (sf >= 0.7 ? 'snow' : sf <= 0.3 ? 'rain' : 'mix') : tm == null ? 'rain' : tm <= 33 ? 'snow' : tm >= 38 ? 'rain' : 'mix';
+    return (U.rc[key] = { chance: m('chance'), soak: m('soak'), med: m('med'), lo: m('lo'), hi: m('hi'), smed: m('smed'), slo: m('slo'), shi: m('shi'), ssoak: m('ssoak'),
+      sf: sf, ph: ph, n: sum(per.map(function (p) { return p.n; })), sys: per });
+  }
+  // Open-Meteo snowfall is snow depth: 0.7 cm per mm of water, so 7 in of snow per inch of liquid.
+  var SNOW_RATIO = 7;
+  // Each member's hourly snowfall (inches). When a system has no snowfall field, split its
+  // precipitation by an estimated wet-bulb temperature: all snow at 32°F or colder, all rain at 36°F.
+  function snowCols(o) {
+    if (o._snow) return o._snow;
+    if (o.snowfall && o.snowfall.length === o.precipitation.length) return (o._snow = o.snowfall);
+    var T = o.temperature_2m, Td = o.dew_point_2m;
+    return (o._snow = o.precipitation.map(function (c, m) {
+      return c.map(function (x, j) {
+        var t = T && T[m] ? T[m][j] : null; if (x == null || t == null) return 0;
+        var tw = t - (t - (Td && Td[m] && Td[m][j] != null ? Td[m][j] : t)) / 3;
+        return x * SNOW_RATIO * Math.max(0, Math.min(1, (36 - tw) / 4));
+      });
+    }));
   }
   // The 3-hour block (local clock, 0-3, 3-6, ...) that hour s falls in.
   function block3(s) { var b = Math.floor((+s.slice(11, 13) - 1 + 24) % 24 / 3) * 3, d = +s.slice(11, 13) === 0 ? addH(s, -1).slice(0, 10) : s.slice(0, 10); var f = d + 'T' + String(b).padStart(2, '0') + ':00'; return [f, addH(f, 3)]; }
@@ -248,6 +288,7 @@
       var codes = all('weather_code').sort(bySev);
       o.code = codes.length > 1 ? codes[1] : codes[0];
       if (o.code == null) o.code = 3;
+      if (o.rain >= 0.005 && o.snow != null) { var hf = o.snow / (SNOW_RATIO * o.rain); o.code = codeFor(o.code, hf >= 0.7 ? 'snow' : hf <= 0.3 ? 'rain' : null); }
       // chance of measurable precipitation (0.01 in) in the 3-hour block this hour falls in, from the ensembles
       var j = eIdx[s], sys = Object.keys(U.E), b3 = block3(s), er = ensRain(U, b3[0], b3[1]);
       if (j != null) sys.forEach(function (k) {
@@ -282,7 +323,8 @@
       p.hi = Math.max.apply(null, ts); p.lo = Math.min.apply(null, ts);
       var er = ensRain(U, p.from, p.to);
       p.pop = er ? er.chance : Math.max.apply(null, hs.map(function (h) { return h.pop || 0; }));
-      p.rain = er ? er.med : sum(hs.map(function (h) { return h.rain; })); p.snow = sum(hs.map(function (h) { return h.snow; }));
+      p.rain = er ? er.med : sum(hs.map(function (h) { return h.rain; })); p.snow = er ? er.smed : sum(hs.map(function (h) { return h.snow; }));
+      p.ph = er ? er.ph : p.snow > 0 && p.snow >= p.rain * SNOW_RATIO * 0.7 ? 'snow' : 'rain';
       p.gust = Math.max.apply(null, hs.map(function (h) { return h.gust || 0; }));
       p.wind = mean(hs.map(function (h) { return h.wind; }));
       p.dir = hs[hs.length >> 1].dir;
@@ -291,14 +333,15 @@
       p.night = hs.filter(function (h) { return h.night; }).length > hs.length / 2;
       var codes = hs.map(function (h) { return h.code; }).sort(bySev);
       p.code = codes[Math.min(codes.length - 1, Math.floor(codes.length / 4))];
+      p.code = codeFor(p.code, p.ph);
       if (p.pop < 0.25 && p.code >= 51) p.code = p.cloud > 70 ? 3 : 2;   // don't draw rain the ensembles barely show
       if (p.code < 3 && p.cloud > 85) p.code = 3;
       p.highlight = (ev.highlight || []).some(function (x) { return x.start < p.to && x.end > p.from; });
     });
-    parts.forEach(function (p) { p.wear = Wear.advise(wearHours(p.hours), { kind: ev.kind, pop: p.pop, rain: p.rain }); });
+    parts.forEach(function (p) { p.wear = Wear.advise(wearHours(p.hours), { kind: ev.kind, pop: p.pop, rain: p.rain, snow: p.snow, phase: p.ph }); });
     parts.forEach(function (p, k) {
       var n = parts[k + 1];
-      if (n) p.wear = Wear.advise(wearHours(p.hours), { kind: ev.kind, pop: p.pop, rain: p.rain, next: n.wear });
+      if (n) p.wear = Wear.advise(wearHours(p.hours), { kind: ev.kind, pop: p.pop, rain: p.rain, snow: p.snow, phase: p.ph, next: n.wear });
     });
     return parts;
   }
@@ -413,16 +456,25 @@
   function rainPhrase(U, ps) {
     var er = ensRain(U, ps[0].from, ps[ps.length - 1].to);
     if (!er) return { text: 'dry', c: 0 };
-    var code = ps.map(function (p) { return p.code; }).sort(bySev)[0];
-    var words = chanceWords(er.chance, code >= 51 ? code : 61);
+    var code = ps.map(function (p) { return p.code; }).sort(bySev)[0], ph = er.ph;
+    var words = chanceWords(er.chance, code >= 51 ? code : 61, ph);
     if (!words) return { text: er.chance < 0.1 ? 'dry' : 'mostly dry', c: er.chance, dry: true };
-    if (showery(er)) return { text: (er.chance >= 0.55 ? 'a few brief passing showers' : 'a passing shower or two possible') + ' (' + Math.round(er.chance * 100) + '% chance of any; ' + Math.round(er.soak * 100) + '% chance of 0.25 in or more)', c: 0.5, showery: true };
+    if (showery(er)) return { text: (ph === 'snow' ? (er.chance >= 0.55 ? 'a few snow showers or flurries' : 'a flurry or snow shower possible')
+        : ph === 'mix' ? (er.chance >= 0.55 ? 'a few brief rain or snow showers' : 'a passing rain or snow shower possible')
+        : (er.chance >= 0.55 ? 'a few brief passing showers' : 'a passing shower or two possible')) +
+      ' (' + Math.round(er.chance * 100) + '% chance of any; ' + (ph === 'snow' ? Math.round(er.ssoak * 100) + '% chance of 2 in or more' : Math.round(er.soak * 100) + '% chance of 0.25 in or more') + ')', c: 0.5, showery: true };
     var wet = ps.filter(function (p) { return p.pop >= 0.3; });
     var ws = wet.map(partWord).filter(function (x, i, a) { return a.indexOf(x) === i; });
     var when = !ws.length || wet.length === ps.length ? '' : ws.length === 1 ? ', mainly ' + ws[0]
       : ws.length === 2 ? ', mainly ' + ws[0] + ' and ' + ws[1].replace(/^in the /, '') : ', at times';
-    var amt = er.med >= 0.1 ? ', around ' + er.med.toFixed(2) + ' in' + (er.hi >= er.med * 2.5 && er.hi >= 0.5 ? ' (up to ' + er.hi.toFixed(2) + ' in in the wettest forecasts)' : '') : '';
-    return { text: words.toLowerCase() + when + ' (' + Math.round(er.chance * 100) + '% chance)' + amt, c: er.chance };
+    return { text: words.toLowerCase() + when + ' (' + Math.round(er.chance * 100) + '% chance)' + amountPhrase(er), c: er.chance };
+  }
+  // ", around 3 in of snow", ", around 0.40 in", ", around 0.30 in of rain and melted snow, including about 1 in of snow"
+  function amountPhrase(er) {
+    if (er.ph === 'snow') return er.smed >= 0.5 ? ', around ' + snowIn(er.smed) + ' in of snow' + (er.shi >= er.smed * 2 && er.shi >= 3 ? ' (up to ' + snowIn(er.shi) + ' in in the snowiest forecasts)' : '')
+      : er.med >= 0.02 ? ', under half an inch of snow' : '';
+    if (er.ph === 'mix') return er.med >= 0.1 ? ', around ' + er.med.toFixed(2) + ' in of rain and melted snow' + (er.smed >= 0.5 ? ', including about ' + snowIn(er.smed) + ' in of snow' : '') : '';
+    return er.med >= 0.1 ? ', around ' + er.med.toFixed(2) + ' in' + (er.hi >= er.med * 2.5 && er.hi >= 0.5 ? ' (up to ' + er.hi.toFixed(2) + ' in in the wettest forecasts)' : '') : '';
   }
   function renderSummary(ev, H, parts, U, hz, f) {
     var days = [];
@@ -449,18 +501,22 @@
       var kh = H.filter(function (h) { return h.s >= key.start && h.s <= key.end; }), kts = kh.map(function (h) { return h.t; });
       var ker = ensRain(U, key.start, key.end);
       if (kh.length) head = fmt(key.start, { weekday: 'long' }) + ' ' + hourSpan(key.start, key.end) + ': ' + tempPhrase(Math.min.apply(null, kts), Math.max.apply(null, kts)) +
-        ', ' + (ker ? (chanceWords(ker.chance, 61) ? Math.round(ker.chance * 100) + '% chance of rain' : 'likely dry (' + Math.round(ker.chance * 100) + '% chance of rain)') : 'rain chance unavailable') + '.';
+        ', ' + (ker ? (chanceWords(ker.chance, 61) ? Math.round(ker.chance * 100) + '% chance of ' + phOr(ker.ph) : 'likely dry (' + Math.round(ker.chance * 100) + '% chance of ' + phOr(ker.ph) + ')') : 'rain chance unavailable') + '.';
     }
     var other = parts.filter(function (p) { return p.pop >= 0.55 && !showery(ensRain(U, p.from, p.to)) && !(key && p.from < key.end && p.to > key.start); }).sort(function (a, b) { return b.pop - a.pop; })[0];
-    if (other) head += (head ? ' ' : '') + chanceWords(other.pop, other.code >= 51 ? other.code : 61) + ' ' + fmt(other.day + 'T12:00', { weekday: 'long' }) + ' ' + other.label.toLowerCase() + ' (' + Math.round(other.pop * 100) + '%).';
+    if (other) head += (head ? ' ' : '') + chanceWords(other.pop, other.code >= 51 ? other.code : 61, other.ph) + ' ' + fmt(other.day + 'T12:00', { weekday: 'long' }) + ' ' + other.label.toLowerCase() + ' (' + Math.round(other.pop * 100) + '%).';
     if (!head && days.length > 2) {
       // a trip of several days: one line for the whole stay
       var all = H.filter(function (h) { return h.s >= ev.start && h.s <= ev.end; }), at = all.map(function (h) { return h.t; }).filter(function (x) { return x != null; });
       var dr = days.map(function (d) { return ensRain(U, d.parts[0].from, d.parts[d.parts.length - 1].to); });
-      var nShow = dr.filter(function (r) { return showery(r); }).length, nWet = dr.filter(function (r) { return r && r.soak >= 0.3; }).length;
+      var esn = ensRain(U, ev.start, ev.end);
+      var nShow = dr.filter(function (r) { return showery(r); }).length, nWet = dr.filter(function (r) { return r && r.ph !== 'snow' && r.soak >= 0.3; }).length;
+      var nSnow = dr.filter(function (r) { return r && r.ph !== 'rain' && r.ssoak >= 0.3; }).length, anySnow = dr.some(function (r) { return r && r.ph !== 'rain' && r.chance >= 0.25; });
+      var wetBits = (nSnow ? ['2 in of snow or more possible on ' + nSnow + ' of ' + days.length + ' days'] : []).concat(nWet ? ['a soaking ' + (dr.some(function (r) { return r && r.ph === 'mix' && r.soak >= 0.3; }) ? 'rain or wet snow' : 'rain') + ' possible on ' + nWet + ' of ' + days.length + ' days'] : []);
       var gmax = Math.max.apply(null, all.map(function (h) { return h.gust || 0; }));
       head = tempPhrase(Math.min.apply(null, at), Math.max.apply(null, at)).replace(/^./, function (c) { return c.toUpperCase(); }) + ' through the stay' +
-        (nWet ? ', with a soaking rain possible on ' + nWet + ' of ' + days.length + ' days' : nShow ? ', with brief passing showers on most days and no soaking rain in sight' : ', mostly dry') +
+        (wetBits.length ? ', with ' + wetBits.join(' and ') : anySnow && esn && esn.smed >= 1 ? ', with light snow at times, about ' + snowIn(esn.smed) + ' in in all'
+          : nShow ? (anySnow ? ', with snow showers or flurries at times and no heavy snow in sight' : ', with brief passing showers on most days and no soaking rain in sight') : ', mostly dry') +
         (gmax >= 25 ? '. Breezy at times, gusts to ' + Math.round(gmax / 5) * 5 + ' mph' : '') + '.';
     }
     if (!head) head = texts[0] || '';
@@ -493,14 +549,16 @@
     else if (g.gust >= 30) out.push({ level: 'watch', title: 'Gusty wind.', text: 'Gusts to ' + r0(g.gust) + ' mph ' + when(g) + '. Secure tents, canopies and loose items.' });
     var heavy = null;
     hs.forEach(function (h) { var b = block3(h.s), er = ensRain(U, b[0], b[1]); if (er && er.hi >= 0.5 && (!heavy || er.hi > heavy.er.hi)) heavy = { h: h, er: er }; });
-    if (heavy) out.push({ level: 'watch', title: 'Heavy rain possible.', text: 'The wettest forecasts show ' + inch(heavy.er.hi) + ' in or more in 3 hours ' + when(heavy.h) + '. Expect ponding on roads and grass.' });
+    if (heavy) out.push(heavy.er.ph === 'snow' ? { level: 'watch', title: 'Heavy snow possible.', text: 'The snowiest forecasts show ' + snowIn(heavy.er.shi) + ' in or more in 3 hours ' + when(heavy.h) + '. Roads can turn snow-covered quickly.' }
+      : heavy.er.ph === 'mix' ? { level: 'watch', title: 'Heavy rain or wet snow possible.', text: 'The wettest forecasts show ' + inch(heavy.er.hi) + ' in of rain and melted snow or more in 3 hours ' + when(heavy.h) + '. Slushy roads and ponding are possible.' }
+      : { level: 'watch', title: 'Heavy rain possible.', text: 'The wettest forecasts show ' + inch(heavy.er.hi) + ' in or more in 3 hours ' + when(heavy.h) + '. Expect ponding on roads and grass.' });
     var capeMin = Math.abs(ev.lat) < 25 ? 1500 : 800;   // tropical sea air holds CAPE without thunder
     var tst = hs.filter(function (h) { return h.code >= 95 || (h.cape >= capeMin && h.pop >= 0.3); });
     if (tst.length) out.push({ level: 'watch', title: 'Thunderstorms possible.', text: when(tst[0]).replace(/^./, function (c) { return c.toUpperCase(); }) + '. Head indoors when thunder is heard.' });
     var ice = hs.filter(function (h) { return [56, 57, 66, 67].indexOf(h.code) >= 0; });
     if (ice.length) out.push({ level: 'warn', title: 'Freezing rain possible.', text: when(ice[0]).replace(/^./, function (c) { return c.toUpperCase(); }) + '. Roads, steps and walkways may be icy.' });
-    var snow = sum(hs.map(function (h) { return h.snow; }));
-    if (snow >= 0.5) out.push({ level: snow >= 3 ? 'warn' : 'watch', title: 'Snow.', text: 'About ' + snow.toFixed(1) + ' in in the middle forecast. Allow extra travel time.' });
+    var esn = ensRain(U, ev.start, ev.end), snow = esn ? esn.smed : sum(hs.map(function (h) { return h.snow; }));
+    if (snow >= 0.5) out.push({ level: snow >= 3 ? 'warn' : 'watch', title: 'Snow.', text: 'About ' + snowIn(snow) + ' in in the middle forecast' + (esn && esn.shi >= snow * 1.5 && esn.shi >= 2 ? ', up to ' + snowIn(esn.shi) + ' in in the snowiest forecasts' : '') + '. Allow extra travel time.' });
     var uv = top(function (h) { return h.uv || 0; });
     if (uv.uv >= 8) out.push({ level: 'watch', title: 'Very high UV.', text: 'UV index ' + r0(uv.uv) + ' ' + when(uv) + '. Sunburn in under 20 minutes; sunscreen and shade.' });
     return out;
@@ -529,19 +587,25 @@
     var code = codes[Math.floor(codes.length / 4)];
     var er = ensRain(U, from, to);
     var pop = er ? er.chance : Math.max.apply(null, hs.map(function (h) { return h.pop || 0; }));
-    var precipCode = codes.find(function (c) { return c >= 51; }) || 61;
-    var words = chanceWords(pop, precipCode);
+    var ph = er ? er.ph : 'rain';
+    var precipCode = codeFor(codes.find(function (c) { return c >= 51; }) || (ph === 'snow' ? 71 : 61), ph);
+    code = codeFor(code, ph);
+    var words = chanceWords(pop, precipCode, ph);
     if (!words && code >= 51) code = hs.some(function (h) { return h.cloud > 70; }) ? 3 : 2;
     if (words && code < 51) code = precipCode;
     var days = (D(to) - D(from)) / 86400000;
     var brief = words && er && (days > 2 ? er.med / days < 0.1 : showery(er));
-    if (brief) { words = 'Passing showers'; code = 80; }
-    var w = Wear.advise(wearHours(hs), { kind: ev.kind, pop: pop, rain: er ? er.med : null });
+    if (brief) { words = ph === 'snow' ? 'Snow showers' : ph === 'mix' ? 'Rain and snow showers' : 'Passing showers'; code = ph === 'snow' ? 85 : 80; }
+    var w = Wear.advise(wearHours(hs), { kind: ev.kind, pop: pop, rain: er ? er.med : null, snow: er ? er.smed : null, phase: ph });
     var ts = hs.map(function (h) { return h.t; });
     var night = hs.filter(function (h) { return h.night; }).length > hs.length / 2;
     var lo = Math.min.apply(null, ts), hi = Math.max.apply(null, ts);
     var span = from.slice(0, 10) === to.slice(0, 10) ? hourWord(from) + '–' + hourWord(to) : 'the whole event';
     var amt = !er ? '–' : er.hi < 0.01 ? 'None' : er.lo < 0.01 ? 'Up to ' + inch(er.hi) + '"' : inch(er.lo) + '–' + inch(er.hi) + '"';
+    var samt = !er ? '–' : er.shi < 0.05 ? 'None' : er.slo < 0.05 ? 'Up to ' + snowIn(er.shi) + '"' : snowIn(er.slo) + '–' + snowIn(er.shi) + '"';
+    var what = phOr(ph), amtTile = ph === 'snow' ? ['Snow amount', samt, er && er.shi >= 0.05 ? '8 in 10 forecasts fall in this range; ' + (er.lo < 0.01 ? 'up to ' + inch(er.hi) : inch(er.lo) + '–' + inch(er.hi)) + '" melted' : 'none expected']
+      : ph === 'mix' ? ['Rain and snow', amt, er && er.hi >= 0.01 ? 'rain plus melted snow; ' + (er.shi >= 0.5 ? 'up to ' + snowIn(er.shi) + '" of snow' : 'little snow on the ground') : 'none expected']
+      : ['Rain amount', amt, er && er.hi >= 0.01 ? '8 in 10 forecasts fall in this range' : 'none expected'];
     var c = U.conf;
     $('#glance').innerHTML =
       '<div class="glance-main">' +
@@ -551,8 +615,8 @@
         '<p class="cond">' + (words || WxIcons.words(code, night)) + ' · feels ' + r0(w.fLo) + (Math.round(w.fHi) !== Math.round(w.fLo) ? '–' + r0(w.fHi) : '') + '°</p></div>' +
       '</div>' +
       '<dl class="glance-stats">' +
-        stat(brief ? 'Chance of a shower' : 'Chance of rain', Math.round(pop * 100) + '%', pop >= 0.55 && !brief ? 'warn' : '', brief ? 'at some point, ' + span + '; most are brief' : 'at any time, ' + span) +
-        stat('Rain amount', amt, '', er && er.hi >= 0.01 ? '8 in 10 forecasts fall in this range' : 'none expected') +
+        stat(brief ? (ph === 'snow' ? 'Chance of a snow shower' : ph === 'mix' ? 'Chance of a rain or snow shower' : 'Chance of a shower') : 'Chance of ' + what, Math.round(pop * 100) + '%', pop >= 0.55 && !brief ? 'warn' : '', brief ? 'at some point, ' + span + '; most are brief' : 'at any time, ' + span) +
+        stat(amtTile[0], amtTile[1], '', amtTile[2]) +
         stat('Wind', r0(mean(hs.map(function (h) { return h.wind; }))) + ' mph', '', 'gusts ' + r0(Math.max.apply(null, hs.map(function (h) { return h.gust || 0; })))) +
         stat('Wear', w.title, '', w.items.slice(0, 2).join(', ')) +
       '</dl>' +
@@ -565,7 +629,7 @@
     el.innerHTML = parts.map(function (p, k) {
       var head = p.day !== prevDay ? '<span class="pday">' + fmt(p.day + 'T12:00', { weekday: 'short' }) + '</span>' : '';
       prevDay = p.day;
-      var aria = fmt(p.day + 'T12:00', { weekday: 'long' }) + ' ' + p.label.toLowerCase() + ': ' + WxIcons.words(p.code, p.night) + ', ' + (p.night ? 'low ' + r0(p.lo) + '°, high ' + r0(p.hi) : 'high ' + r0(p.hi) + '°, low ' + r0(p.lo)) + '°, ' + Math.round(p.pop * 100) + '% chance of rain, wind ' + compass(p.dir) + ' ' + r0(p.wind) + ' mph' + (p.gust >= p.wind + 8 ? ', gusts ' + r0(p.gust) : '') + '. Open hourly details.';
+      var aria = fmt(p.day + 'T12:00', { weekday: 'long' }) + ' ' + p.label.toLowerCase() + ': ' + WxIcons.words(p.code, p.night) + ', ' + (p.night ? 'low ' + r0(p.lo) + '°, high ' + r0(p.hi) : 'high ' + r0(p.hi) + '°, low ' + r0(p.lo)) + '°, ' + Math.round(p.pop * 100) + '% chance of ' + phOr(p.ph) + ', wind ' + compass(p.dir) + ' ' + r0(p.wind) + ' mph' + (p.gust >= p.wind + 8 ? ', gusts ' + r0(p.gust) : '') + '. Open hourly details.';
       return '<button type="button" class="part' + (p.highlight ? ' hl' : '') + (p.night ? ' night' : '') + '" data-k="' + k + '"' + (p.highlight ? ' data-hl="' + esc(ev.highlight[0].label) + '"' : '') + ' aria-label="' + esc(aria) + '">' + head +
         '<span class="plabel">' + p.label + '</span>' + WxIcons.icon(p.code, p.night) +
         '<span class="ptemp num">' + r0(p.night ? p.lo : p.hi) + '°<small>' + r0(p.night ? p.hi : p.lo) + '°</small></span>' +
@@ -577,12 +641,13 @@
   }
 
   function openPart(p) {
+    var sn = p.ph !== 'rain' || p.hours.some(function (h) { return h.snow >= 0.05; });
     $('#sheet-title').textContent = fmt(p.day + 'T12:00', { weekday: 'long' }) + ' ' + p.label.toLowerCase();
     var rows = p.hours.map(function (h) {
-      return '<tr><td>' + shortHour(h.s) + '</td><td class="ic">' + WxIcons.icon(h.code, h.night) + '</td><td class="num">' + r0(h.t) + '°</td><td class="num">' + r0(h.at) + '°</td><td class="num">' + r0(h.td) + '°</td><td class="num">' + Math.round((h.pop || 0) * 100) + '%</td><td class="num">' + inch(h.rain) + '</td><td class="num">' + compass(h.dir) + ' ' + r0(h.wind) + '/' + r0(h.gust) + '</td><td class="num">' + r0(h.cloud) + '%</td></tr>';
+      return '<tr><td>' + shortHour(h.s) + '</td><td class="ic">' + WxIcons.icon(h.code, h.night) + '</td><td class="num">' + r0(h.t) + '°</td><td class="num">' + r0(h.at) + '°</td><td class="num">' + r0(h.td) + '°</td><td class="num">' + Math.round((h.pop || 0) * 100) + '%</td><td class="num">' + inch(h.rain) + '</td>' + (sn ? '<td class="num">' + snowIn(h.snow) + '</td>' : '') + '<td class="num">' + compass(h.dir) + ' ' + r0(h.wind) + '/' + r0(h.gust) + '</td><td class="num">' + r0(h.cloud) + '%</td></tr>';
     }).join('');
     var w = p.wear;
-    $('#sheet-body').innerHTML = '<div class="tablewrap"><table class="htable"><thead><tr><th></th><th></th><th>Temp</th><th>Feels</th><th>Dew</th><th>Rain<small>3 h</small></th><th>in</th><th>Wind/G</th><th>Cloud</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    $('#sheet-body').innerHTML = '<div class="tablewrap"><table class="htable"><thead><tr><th></th><th></th><th>Temp</th><th>Feels</th><th>Dew</th><th>' + (p.ph === 'snow' ? 'Snow' : p.ph === 'mix' ? 'Precip' : 'Rain') + '<small>3 h</small></th><th>' + (sn ? 'Liquid<small>in</small></th><th>Snow<small>in</small>' : 'in') + '</th><th>Wind/G</th><th>Cloud</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '<div class="wearcard"><p class="wtitle"><b>' + esc(w.title) + '.</b> ' + esc(w.wear) + '.</p><div class="items">' + w.items.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div><ul>' + w.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>';
     openSheet();
   }
@@ -630,8 +695,11 @@
     var idx = hs.map(function (h) { return h.i; });
     var lines = function (v) { return full ? mods.map(function (m) { return { type: 'line', label: m.name, col: m.col, w: 1.2, op: 0.75, v: idx.map(function (i) { return U.M[m.id][v][i]; }) }; }) : []; };
     var cum = function (get) { var c = 0; return idx.map(function (i, k) { c += get(i, k) || 0; return c; }); };
-    var cumM = function (m) { return cum(function (i) { return U.M[m.id].precipitation[i]; }); };
-    var expected = ensCum(U, hs) || cum(function (i, k) { return hs[k].rain; });
+    var eph = (ensRain(U, ev.start, ev.end) || {}).ph || 'rain', snowy = eph === 'snow';
+    var pv = snowy ? 'snowfall' : 'precipitation';
+    var cumM = function (m) { return cum(function (i) { return U.M[m.id][pv][i]; }); };
+    var expected = ensCum(U, hs, pv) || cum(function (i, k) { return snowy ? hs[k].snow : hs[k].rain; });
+    var totWord = snowy ? 'Snow total' : eph === 'mix' ? 'Rain and melted snow total' : 'Rain total';
     charts = [];
     charts.push(chart('#c-temp', ev, hs, [
       { type: 'band', label: 'Likely range', lo: hs.map(function (h) { return h.elo; }), hi: hs.map(function (h) { return h.ehi; }) }
@@ -640,9 +708,9 @@
       { type: 'line', label: 'Temperature', col: 'var(--text)', w: 2.6, v: hs.map(function (h) { return h.t; }) }
     ]).concat(full ? [{ type: 'line', label: 'Dew point', col: '#17885c', w: 1.8, dash: '1 3', v: hs.map(function (h) { return h.td; }) }] : []), { unit: '°', pad: 3 }));
     charts.push(chart('#c-pcp', ev, hs, [
-      { type: 'bar', label: 'Chance of rain', v: hs.map(function (h) { return (h.pop || 0) * 100; }), axis: 'pct' }
+      { type: 'bar', label: 'Chance of ' + phOr(eph), v: hs.map(function (h) { return (h.pop || 0) * 100; }), axis: 'pct' }
     ].concat(full ? mods.map(function (m) { return { type: 'line', label: m.name, col: m.col, w: 1.6, v: cumM(m), axis: 'r' }; })
-      : [{ type: 'line', label: 'Rain total, middle forecast', col: 'var(--rain)', w: 2.4, v: expected, axis: 'r' }]), { unit: '%', r: { unit: '"', min: 0.25 }, fixed: [0, 100] }));
+      : [{ type: 'line', label: totWord + ', middle forecast', col: 'var(--rain)', w: 2.4, v: expected, axis: 'r' }]), { unit: '%', r: { unit: '"', min: snowy ? 1 : 0.25 }, fixed: [0, 100] }));
     var gl = function (f) { return hs.map(function (h) { return f.apply(null, ids.map(function (m) { return U.M[m].wind_gusts_10m[h.i]; }).filter(function (x) { return x != null; })); }); };
     charts.push(chart('#c-wind', ev, hs, (full ? [{ type: 'band', label: 'Gust range', lo: gl(Math.min), hi: gl(Math.max) }] : []).concat([
       { type: 'line', label: 'Gusts', col: 'var(--storm)', w: 1.8, dash: '4 3', v: hs.map(function (h) { return h.gust; }) },
@@ -650,9 +718,9 @@
     ]), { unit: ' mph', min0: true }));
     $('#l-temp').innerHTML = legend([{ label: 'Temperature', col: 'var(--text)' }, { label: 'Feels like', col: 'var(--text-3)', dash: 1 }, { label: 'Likely range', band: 1 }]
       .concat(full ? [{ label: 'Dew point', col: '#17885c', dash: 1 }].concat(mods.map(function (m) { return { label: m.name, col: m.col, thin: 1 }; })) : []));
-    $('#l-pcp').innerHTML = legend([{ label: 'Chance of rain in each 3 hours (left)', bar: 1 }].concat(full
-      ? mods.map(function (m) { return { label: m.name + ' total ' + inch(cumM(m).slice(-1)[0]) + '"', col: m.col, thin: 1 }; })
-      : [{ label: 'Running rain total, middle forecast, inches (right)', col: 'var(--rain)' }]));
+    $('#l-pcp').innerHTML = legend([{ label: 'Chance of ' + phOr(eph) + ' in each 3 hours (left)', bar: 1 }].concat(full
+      ? mods.map(function (m) { return { label: m.name + (snowy ? ' snow ' + snowIn(cumM(m).slice(-1)[0]) : ' total ' + inch(cumM(m).slice(-1)[0])) + '"', col: m.col, thin: 1 }; })
+      : [{ label: 'Running ' + totWord.toLowerCase() + ', middle forecast, inches (right)', col: 'var(--rain)' }]));
     $('#l-wind').innerHTML = legend([{ label: 'Wind', col: 'var(--text)' }, { label: 'Gusts', col: 'var(--storm)', dash: 1 }].concat(full ? [{ label: 'Gust range across models', band: 1 }] : []));
     if (!renderCharts.wired) {
       renderCharts.wired = true;
@@ -662,9 +730,9 @@
   }
   // Running rain total over the chart hours: the median member of each ensemble system, then
   // the systems averaged. Each member's running total only rises, so the median does too.
-  function ensCum(U, hs) {
+  function ensCum(U, hs, v) {
     var eIdx = {}; U.etime.forEach(function (s, i) { eIdx[s] = i; });
-    var per = Object.keys(U.E).map(function (k) { return U.E[k].precipitation; }).filter(Boolean);
+    var per = Object.keys(U.E).map(function (k) { return v === 'snowfall' ? (U.E[k].precipitation ? snowCols(U.E[k]) : null) : U.E[k].precipitation; }).filter(Boolean);
     if (!per.length) return null;
     var sysCum = per.map(function (P) {
       var run = P.map(function () { return 0; });
@@ -834,11 +902,12 @@
     var split = p >= 0.35 && p <= 0.65, apart = gap >= 0.3, warm = sp > 12;
     var level = split || apart || warm ? 'Low' : agree >= 0.8 && gap <= 0.2 && sp <= 6 ? 'High' : 'Medium';
     var why = Math.round(p * 100) + '% of ensemble members are wet (systems range ' + Math.round(Math.min.apply(null, ch) * 100) + '–' + Math.round(Math.max.apply(null, ch) * 100) + '%); temperature spread ' + Math.round(sp) + '°F';
-    var plain = level === 'High' ? (p < 0.5 ? 'Forecasts agree it stays dry' : 'Forecasts agree on rain') + (sp <= 6 ? ' and on the temperature' : '')
-      : split ? 'Forecasts are split on whether rain reaches the area'
-      : apart ? 'The forecast systems disagree on rain'
+    var wd = phWord(er.ph);
+    var plain = level === 'High' ? (p < 0.5 ? 'Forecasts agree it stays dry' : 'Forecasts agree on ' + wd) + (sp <= 6 ? ' and on the temperature' : '')
+      : split ? 'Forecasts are split on whether ' + wd + ' reaches the area'
+      : apart ? 'The forecast systems disagree on ' + wd
       : warm ? 'Temperatures could still shift by several degrees'
-      : 'Some details, such as rain timing, could still change';
+      : 'Some details, such as ' + wd + ' timing, could still change';
     return { level: level, why: why, plain: plain };
   }
 

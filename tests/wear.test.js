@@ -20,6 +20,12 @@ assert(wet.notes.some(n => /poncho/.test(n)));
 assert(wet.notes.some(n => /check the venue policy/.test(n)));
 // the window chance passed in wins over hourly values
 assert(W.advise([{ t: 60, td: 40, at: 60, cloud: 50, gust: 5, elev: 20, pop: 0.1 }], { pop: 0.7 }).notes.some(n => /Rain likely/.test(n)));
+// snow is not rain: no rain jacket, boots once it piles up (Iceland, Dec 2026)
+const snowy = W.advise([{ t: 25, td: 22, at: 12, cloud: 100, gust: 30, elev: 0, uv: 0, pop: 0.99, rain: 0.19 }], { pop: 0.99, rain: 0.19, snow: 1.3, phase: 'snow' });
+assert(!snowy.items.includes('Rain jacket') && !snowy.notes.some(n => /Rain likely/.test(n)), 'no rain gear in snow');
+assert(snowy.items.includes('Waterproof boots') && snowy.notes.some(n => /about 1\.3 in/.test(n)));
+const mix = W.advise([{ t: 35, td: 33, at: 28, cloud: 100, gust: 15, elev: 0, uv: 0, pop: 0.7 }], { pop: 0.7, rain: 0.3, snow: 0.6, phase: 'mix' });
+assert(mix.notes.some(n => /Rain or wet snow likely/.test(n)));
 // azimuth: Philadelphia morning sun is in the southeast
 const az = W.sunAzimuth(new Date(Date.UTC(2026, 10, 21, 14, 0)), 39.9, -75.17);
 assert(az > 120 && az < 160, 'morning azimuth ' + az);
