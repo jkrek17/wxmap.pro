@@ -97,7 +97,8 @@
 
   // hours: [{t (°F), td, at (apparent), cloud (%), gust (mph), elev (deg), uv, pop (0-1), rain (in), snow (in)}]
   // opts: {kind: 'stadium'|'wedding'|'outdoor'|..., pop: chance of rain over the whole stretch,
-  //        rain: middle-forecast total (in), next: summary of the following block or null}
+  //        rain: middle-forecast total (in, liquid), snow: middle-forecast snow (in),
+  //        phase: 'rain' | 'snow' | 'mix' (what falls), next: summary of the following block or null}
   function advise(hours, opts) {
     opts = opts || {};
     if (!hours.length) return null;
@@ -114,7 +115,8 @@
     var td = avg(hours.map(function (h) { return h.td; })), t = avg(hours.map(function (h) { return h.t; }));
     var pop = opts.pop != null ? opts.pop : max(hours.map(function (h) { return h.pop || 0; }));
     var rain = opts.rain != null ? opts.rain : hours.reduce(function (s, h) { return s + (h.rain || 0); }, 0);
-    var snow = hours.reduce(function (s, h) { return s + (h.snow || 0); }, 0);
+    var snow = opts.snow != null ? opts.snow : hours.reduce(function (s, h) { return s + (h.snow || 0); }, 0);
+    var phase = opts.phase || 'rain';
     var gust = max(hours.map(function (h) { return h.gust || 0; }));
     var uv = max(hours.map(function (h) { return h.uv || 0; }));
     var sunUp = hours.filter(function (h) { return h.elev > 0; });
@@ -128,7 +130,13 @@
 
     var venue = opts.kind === 'stadium' ? ' Many stadiums do not allow umbrellas in the seats; check the venue policy.' : '';
     if (snow >= 0.1) { items.push('Waterproof boots'); notes.push('Snow is possible (about ' + snow.toFixed(1) + ' in in the middle forecast): waterproof boots and gloves.'); }
-    if (pop >= 0.55) {
+    if (phase === 'snow') {
+      // snow, not rain: no rain jacket or umbrella; boots once it can pile up
+      if (snow < 0.1 && pop >= 0.25) { items.push('Water-resistant outer layer'); notes.push('Flurries possible (' + Math.round(pop * 100) + '% chance): a hat and a water-resistant outer layer.'); }
+    } else if (phase === 'mix' && pop >= 0.25) {
+      items.push('Waterproof jacket');
+      notes.push('Rain or wet snow ' + (pop >= 0.55 ? 'likely' : 'possible') + ' (' + Math.round(pop * 100) + '% chance): a hooded waterproof jacket and waterproof shoes or boots.');
+    } else if (pop >= 0.55) {
       items.push('Rain jacket');
       notes.push('Rain likely (' + Math.round(pop * 100) + '% chance): a hooded waterproof jacket and water-resistant shoes' + (opts.kind === 'stadium' ? ' or a poncho.' + venue : ', or an umbrella if the wind allows.'));
     } else if (pop >= 0.25) {
