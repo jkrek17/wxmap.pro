@@ -683,7 +683,38 @@
       if (/^Feels like .* over these hours|^It turns colder afterward/.test(n)) return;
       if (!(k in seen)) { order.push(k); seen[k] = { n: n, v: v }; } else if (v > seen[k].v) seen[k] = { n: n, v: v }; });
     $('#wear').innerHTML = '<div class="wrows">' + rows.join('') + '</div>' +
-      (order.length ? '<ul class="wnotes">' + order.map(function (k) { return '<li>' + esc(seen[k].n.replace(/ \(\d+%( chance)?\)/, '')) + '</li>'; }).join('') + '</ul>' : '');
+      (order.length ? '<ul class="wnotes">' + order.map(function (k) { return '<li>' + esc(seen[k].n.replace(/ \(\d+%( chance)?\)/, '')) + '</li>'; }).join('') + '</ul>' : '') +
+      '<div id="pack"></div>';
+    packParts = parts; renderPack(ev);
+  }
+
+  // Packing list for trips (travel and beach events): the whole stay at once, types and
+  // layers only. Ticks are kept on this device. Drawn again when the sea data arrives.
+  var packParts = null, packSea = null;
+  function renderPack(ev) {
+    var box = $('#pack');
+    if (!box || !packParts || (ev.kind !== 'travel' && ev.kind !== 'beach')) return;
+    var pk = Wear.pack(packParts, packSea);
+    if (!pk || !pk.groups.length) { box.innerHTML = ''; return; }
+    var key = 'pack:' + (ev.slug || ev.lat.toFixed(2) + ',' + ev.lon.toFixed(2) + ',' + ev.start), ticked = {};
+    try { ticked = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) {}
+    var lastDay = packParts[packParts.length - 1].day, short = lastDay < ev.end.slice(0, 10);
+    box.innerHTML = '<div class="pack"><div class="packhead"><h3>Packing list</h3><span class="meta">For the whole trip · types and layers</span></div>' +
+      '<p class="packline">' + esc(pk.line) + '</p>' +
+      pk.groups.map(function (g) {
+        return '<fieldset class="packgroup"><legend>' + esc(g.name) + '</legend>' + g.items.map(function (it) {
+          return '<label class="packitem"><input type="checkbox" data-item="' + esc(it.label) + '"' + (ticked[it.label] ? ' checked' : '') + '><span><b>' + esc(it.label) + '</b>' +
+            (it.why ? '<small>' + esc(it.why) + '</small>' : '') + '</span></label>';
+        }).join('') + '</fieldset>';
+      }).join('') +
+      (short ? '<p class="small muted">Forecasts reach ' + fmt(lastDay + 'T12:00', { weekday: 'long' }) + ' so far; the list fills in for later days as they come into range.</p>' : '') +
+      '<p class="small muted">Built from the forecast, which changes; check it again the day before packing. Ticks are saved on this device only.</p></div>';
+    box.querySelectorAll('input[data-item]').forEach(function (c) {
+      c.addEventListener('change', function () {
+        ticked[c.dataset.item] = c.checked; if (!c.checked) delete ticked[c.dataset.item];
+        try { localStorage.setItem(key, JSON.stringify(ticked)); } catch (e) {}
+      });
+    });
   }
 
   // ---------- charts (SVG, shared crosshair) ----------
@@ -1035,6 +1066,8 @@
         }).join('') + '</tr>';
       }).join('');
       var sstF = sst.length ? mean(sst) * 9 / 5 + 32 : null;   // sea temperature comes in °C
+      packSea = { sst: sstF, roughDays: days.filter(function (d, k) { return cells.some(function (c) { return c[k].hi != null && c[k].hi >= 5; }); }).length };
+      renderPack(ev);
       $('#sea').innerHTML = '<div class="tablewrap"><table class="mtable seatable"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
         '<p class="sealegend"><span class="sea calm">Calm</span> under 3 ft <span class="sea mod">Moderate</span> 3–5 ft <span class="sea choppy">Choppy</span> 5–7 ft <span class="sea rough">Rough</span> 7 ft and up</p>' +
         '<p class="small muted">Highest wave height of the day in open water just off each coast (ECMWF and NOAA wave models), with the direction the waves come from. Bays sheltered from that direction are much calmer; beaches facing it get the surf.' + (sstF != null ? ' Sea temperature about ' + Math.round(sstF) + '°F.' : '') + '</p>' +
