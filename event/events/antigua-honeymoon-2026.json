@@ -5,7 +5,7 @@
   "lat": 17.07,
   "lon": -61.8,
   "tz": "America/Antigua",
-  "start": "2026-12-11T07:00",
+  "start": "2026-12-12T07:00",
   "end": "2026-12-18T21:00",
   "kind": "beach",
   "marine": {
@@ -38,30 +38,30 @@
     "note": "Under east to east-northeast trade winds, the west and southwest beaches (Dickenson Bay, Runaway Bay, Jolly Harbour, Valley Church, Ffryes, Darkwood) sit in the lee and stay calm to moderate even on the roughest days. East-facing beaches (Half Moon Bay, Long Bay) take the full trade-wind swell; expect pounding surf and rip currents there from Sunday on. From Wednesday a long northeast swell also brings big surf to north-facing beaches. Trips to Barbuda and around the island cross open water."
   },
   "briefing": {
-    "issued": "2026-12-11T09:00",
+    "issued": "2026-12-12T09:00",
     "tzabbr": "AST",
     "open": true,
-    "headline": "Warm and breezy all week, with highs of 82–85° and lows of 76–79°. Brief trade-wind showers fall most days, with no soaking rain or tropical systems in sight. Today and Saturday are the calm days, and Saturday is mostly dry. The trade winds strengthen Sunday and blow hardest Monday to Wednesday. Seas build quickly from Sunday and peak at 10–11 ft on the Atlantic side on Wednesday and Thursday. A long northeast swell keeps the surf big through Friday the 18th. The west-coast beaches stay sheltered.",
+    "headline": "Today is the calmest and driest day left: mostly sunny, light trade winds, and the best day for a boat trip or Barbuda. The trade winds strengthen Sunday and blow hard Monday to Wednesday, 20–25 mph with gusts to 35. Seas on the Atlantic side build to 10–12 ft by Wednesday, and a long northeast swell keeps the surf big through Friday. The wind finally eases Thursday afternoon. Highs stay at 82–85°, showers stay brief, and the west-coast beaches stay sheltered.",
     "sections": [
       {
         "title": "What changed since yesterday",
-        "text": "Seas build faster on Sunday: the Atlantic side reaches about 8 ft by afternoon instead of Monday. The peak on Wednesday and Thursday is about half a foot higher, at 10–11 ft, and up to 12–13 ft in the roughest forecasts. Wednesday now looks showery: still brief showers, but more of them. Saturday stays the driest day. Forecasts still split on how fast the wind drops on Thursday."
+        "text": "Forecasts now agree on when the wind eases: Thursday afternoon, with light wind on Friday. The seas peak a little higher on Wednesday, at 10–12 ft on the Atlantic side and up to 13 ft in the roughest forecasts, and the north coast reaches 8–9 ft on Wednesday and Thursday. Today looks even drier than it did yesterday."
       },
       {
-        "title": "Today and Saturday: the calm days",
-        "text": "**Lighter trade winds and the smallest seas of the week.** East wind 14–18 mph, with gusts of 20–25 mph. Partly to mostly sunny, highs 83–85°. Today brings a few brief showers. **Saturday is the driest day of the week,** with about a 1 in 3 chance of even a passing shower. Seas run 6–7 ft on the Atlantic side and 4–6 ft in open water off the west and south coasts. **Saturday is the best day for a boat trip, snorkeling or the Barbuda crossing.**"
+        "title": "Today: the calm day",
+        "text": "**Mostly sunny and mostly dry,** with only about a 1 in 5 chance of even a brief shower. East wind 14–18 mph, with gusts near 25 mph. Highs 83–85°. Seas run about 6 ft on the Atlantic side and 4–5 ft off the north, west and south coasts. **This is the best day left for a boat trip, snorkeling or the Barbuda crossing.**"
       },
       {
-        "title": "Sunday 13 to Wednesday 16: trade winds strengthen",
-        "text": "**Breezy to windy from the east-northeast,** 18–24 mph with gusts of 30–35 mph, strongest Monday to Wednesday. Highs stay at 82–85°, and the breeze keeps the shade comfortable. Showers are most frequent Sunday and Wednesday. Each one is brief, with sun in between. Seas build to about 8 ft on the Atlantic side by Sunday afternoon, 9–10 ft Monday and Tuesday, and 10–11 ft on Wednesday. The north coast reaches 7–8 ft, and open water off the west and south coasts 6–8 ft. **Catamaran trips and the Barbuda crossing will be rough. Beach days are best on the west and southwest coasts,** where the bays stay sheltered. Dangerous surf and rip currents hit east-facing beaches."
+        "title": "Sunday 13 to Wednesday 16: strong trade winds",
+        "text": "**Breezy on Sunday, then windy from the east-northeast,** 20–25 mph with gusts of 30–35 mph Monday to Wednesday. Highs stay at 82–85°, and the breeze keeps the shade comfortable. Showers come most days, most often on Sunday and Wednesday, but each is brief, with sun in between. Seas build to about 8 ft on the Atlantic side on Sunday, 9–10 ft Monday and Tuesday, and 10–12 ft on Wednesday. The north coast reaches 7–9 ft, and open water off the west and south coasts 6–8 ft. **Catamaran trips and the Barbuda crossing will be rough. Beach days are best on the west and southwest coasts,** where the bays stay sheltered. Dangerous surf and rip currents hit east-facing beaches, and north-facing beaches from Wednesday."
       },
       {
         "title": "Thursday 17 and Friday 18",
-        "text": "The wind eases on Thursday, but how fast is still uncertain. It could be light by Thursday afternoon or stay breezy (15–20 mph) into Friday. Either way, a long-period northeast swell keeps the Atlantic side at 10–11 ft on Thursday and 9–10 ft on Friday, with the north coast at 7–8 ft. That means big, powerful surf on east- and north-facing beaches both days, while the west coast stays the place to swim. Mostly sunny and mostly dry."
+        "text": "Thursday starts windy, then the wind eases through the afternoon. Friday is light, 8–12 mph. The sea lags behind the wind: a long-period northeast swell keeps the Atlantic side at 10–11 ft on Thursday and 9–10 ft on Friday, with 8–9 ft off the north coast. That means big, powerful surf on east- and north-facing beaches both days. The west coast stays the place to swim. Mostly sunny and mostly dry."
       },
       {
         "title": "Rain",
-        "text": "No day looks like a washout. Showers are normal here in December: rain falls on about three of every four days, usually for only a few minutes. The chance of 0.25 in or more on any one day is under 1 in 5. It is highest on Sunday and Wednesday and lowest on Saturday, Thursday and Friday. Showers favor the night, the early morning and the east side of the island. The west coast is often sunny while a shower passes inland."
+        "text": "No day looks like a washout. The chance of 0.25 in or more on any one day is under 1 in 6. Showers are most frequent Sunday and Wednesday and least frequent today, Thursday and Friday. They favor the night, the early morning and the east side of the island, and the west coast is often sunny while a shower passes inland."
       },
       {
         "title": "Sun, sea and UV",
@@ -69,10 +69,10 @@
       },
       {
         "title": "Best days",
-        "text": "**Boat trips, snorkeling, Barbuda:** Saturday, then today. **Any beach on the island:** today and Saturday. **Sunday to Friday the 18th:** west and southwest beaches, inland outings and sunset views. Monday to Wednesday are the windiest days, and Wednesday and Thursday have the biggest surf."
+        "text": "**Boat trips, snorkeling, Barbuda:** today. **Any beach on the island:** today. **Sunday to Friday:** west and southwest beaches, inland outings and sunset views. Friday has the lightest wind but still big surf on the Atlantic side. Monday to Wednesday are the windiest days, and Wednesday and Thursday have the biggest surf."
       }
     ],
-    "confidence": "**Today to Monday: high.** **Tuesday and Wednesday: high** for strong wind and big seas, but medium on the exact strength. **Thursday and Friday: medium.** All forecasts keep a large northeast swell, but they disagree on how fast the wind eases.",
-    "fans": "Updated from the 00Z 11 December ECMWF runs and the 06Z 11 December GEFS. The gradient over the northeast Caribbean stays slack today and Saturday (IFS pressure difference from 27N to 17N along 60W: 2–4 mb). A strong high then builds to 1037–1041 mb near 40–42N, 40–58W from Monday to Wednesday, and the difference rises to 9–10 mb from Monday to Wednesday morning. It falls to 2 mb by Thursday night, when the IFS drops the wind at Antigua to 7–10 kt.\n\nWind at Antigua, daily mean of the median member: GEFS 16 kt today and Saturday, 19–21 kt Sunday to Wednesday, 18 kt Thursday and 15 kt Friday 18. ECMWF ENS: 13 kt rising to 17 kt, then 11 kt Thursday and 7 kt Friday. AIFS ENS: 13–14 kt rising to 20 kt, then 16 kt Thursday and 11 kt Friday. ENS gusts peak at 28–29 kt (median) and 30–32 kt (windiest tenth) Monday to Wednesday.\n\nSeas from the wave ensembles (ECMWF ENS waves 00Z, 50 members; GEFS-Wave 06Z, 31 members), open water just off the east coast. The chance that the day's highest significant wave height tops 8 ft: 0% today and Saturday; Sunday 62% (ECMWF) and 35% (GEFS); Monday 98% and 58%; Tuesday 100% and 94%; Wednesday 100% and 90%; Thursday 98% and 90%; Friday 18 96% and 68%. Median daily highs peak at 10.5–10.7 ft (ECMWF) and 9.2–9.5 ft (GEFS) on Wednesday and Thursday, with 11–13 ft in the top tenth. From Wednesday the direction backs to the northeast (50–70°), and the peak period lengthens to 11–13 s by Thursday and Friday.\n\nRain: the chance of 1 mm or more on Saturday is 27–35% across all three ensembles. Wednesday is 74–96%, with ENS at 12% for 5 mm or more. Thursday and Friday are 12–61%. Model temperatures over a 25 km grid cell run 1–3° below what beaches and inland spots reach. The highs given here lean on the higher-resolution airport runs and the ERA5 normal high of 82°. Nothing tropical shows up in any run."
+    "confidence": "**Today to Tuesday: high.** **Wednesday: high** for strong wind and big seas, but medium on how big. **Thursday and Friday: medium to high.** Forecasts now agree that the wind eases Thursday afternoon and the northeast swell lingers.",
+    "fans": "Updated from the 00Z 12 December ECMWF runs and the 06Z 12 December GEFS. The gradient is slack today (IFS pressure difference from 27N to 17N along 60W: 1–2 mb). A 1035–1042 mb high builds near 39–42N, 45–60W from Monday to Wednesday, and the difference rises to 9–10 mb from Monday to Thursday morning. It falls to 2 mb by Friday afternoon. The IFS keeps 20–21 kt at Antigua until early Thursday, then 15 kt Thursday midday and 9 kt Friday midday.\n\nWind at Antigua, daily mean of the median member: GEFS 16 kt today, 19–21 kt Sunday to Wednesday, 13 kt Thursday and 11 kt Friday. ECMWF ENS: 13 kt, rising to 16–18 kt, then 13 kt Thursday and 7 kt Friday. AIFS ENS: 14 kt, rising to 18–20 kt, then 14 kt Thursday and 7 kt Friday. ENS gusts peak at 29 kt (median) and 30–32 kt (windiest tenth) Monday to Wednesday.\n\nSeas from the wave ensembles (ECMWF ENS waves 00Z, 50 members; GEFS-Wave 06Z, 31 members), open water just off the east coast. The chance that the day's highest significant wave height tops 8 ft is 0% today and 60% (ECMWF) and 6% (GEFS) on Sunday. From Monday to Friday it is 100% in ECMWF and 71–97% in GEFS. Median daily highs: Wednesday 11.5 ft (ECMWF) and 9.6 ft (GEFS), with 11–13 ft in the top tenth; Friday 10.4 ft and 8.6 ft. From Wednesday the direction backs to the northeast (45–65°), and the peak period lengthens to 11–13 s by Thursday and Friday. Off the north coast the chance of more than 8 ft on Wednesday is 90% (ECMWF) and 81% (GEFS).\n\nRain: the chance of 1 mm or more today is 4–23% across all three ensembles, and on Sunday and Wednesday it is 68–100%. The chance of 5 mm or more is at most 14% (ENS, Sunday). Nothing tropical shows up in any run."
   }
 }
