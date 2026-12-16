@@ -5,7 +5,7 @@
   "lat": 17.07,
   "lon": -61.8,
   "tz": "America/Antigua",
-  "start": "2026-12-15T07:00",
+  "start": "2026-12-16T07:00",
   "end": "2026-12-18T21:00",
   "kind": "beach",
   "marine": {
@@ -38,30 +38,30 @@
     "note": "Under east to east-northeast trade winds, the west and southwest beaches (Dickenson Bay, Runaway Bay, Jolly Harbour, Valley Church, Ffryes, Darkwood) sit in the lee and stay calm to moderate even on the roughest days. East-facing beaches (Half Moon Bay, Long Bay) take the full trade-wind swell, with pounding surf and rip currents through Friday. From Wednesday a long northeast swell also brings big surf to north-facing beaches. Trips to Barbuda and around the island cross open water."
   },
   "briefing": {
-    "issued": "2026-12-15T09:00",
+    "issued": "2026-12-16T09:00",
     "tzabbr": "AST",
     "open": true,
-    "headline": "Windy today and Wednesday, east-northeast 20–25 mph with gusts to 35, with brief passing showers and highs of 82–85°. The wind eases Thursday afternoon, and Thursday looks almost completely dry. Friday is calm in the air. The sea stays big to the end: 10–11 ft on the Atlantic side Wednesday to Friday in a long northeast swell. The west-coast bays are the place to swim, and Friday should be glassy there.",
+    "headline": "Windy and showery today, east-northeast 20–25 mph with gusts to 35. The showers are brief, but more frequent than on recent days. Thursday and Friday look dry and sunny: the wind eases Thursday afternoon, and Friday is calm. The sea stays big to the end, about 11 ft on the Atlantic side today and 10–11 ft Thursday and Friday, in a long northeast swell. The west-coast bays are the place to swim, and Friday should be glassy there.",
     "sections": [
       {
         "title": "What changed since yesterday",
-        "text": "The swell holds up even longer: the Atlantic side now stays at about 10 ft through Friday instead of easing to 9 ft. Thursday looks almost completely dry, and Friday's light wind turns south-southeast. Everything else is on track."
+        "text": "Today is a bit more showery than expected, though each shower is still brief. Thursday and Friday now look completely dry. The swell runs about half a foot higher, near 11 ft on the Atlantic side today and 10–11 ft through Friday."
       },
       {
-        "title": "Today and Wednesday 16: strong trade winds",
-        "text": "**Windy from the east-northeast,** 20–25 mph with gusts of 30–35 mph. Highs 82–85°, with the breeze keeping the shade comfortable. Brief showers pass through, more of them on Wednesday, with sun in between. Seas run 9–10 ft on the Atlantic side today and 10–11 ft on Wednesday, with 8–9 ft off the north and south coasts. **Boat trips will be rough. The west and southwest beaches are the place to swim.** Dangerous surf and rip currents hit east-facing beaches, and north-facing beaches from Wednesday."
+        "title": "Today",
+        "text": "**Windy from the east-northeast,** 20–25 mph with gusts of 30–35 mph. Showers pass through more often than on other days, mostly brief, with sunny spells between. Highs 81–84°. Seas run about 11 ft on the Atlantic side, 8–10 ft off the north and south coasts, and 8–9 ft in open water off the west coast. **The west and southwest bays are the place to swim.** Dangerous surf and rip currents hit east- and north-facing beaches."
       },
       {
         "title": "Thursday 17",
-        "text": "**The wind eases through the day,** from about 20 mph in the morning to 10–15 mph by late afternoon. Mostly sunny and almost certainly dry. The long northeast swell keeps the Atlantic side at about 10 ft and the north coast at 8 ft, so big surf hits east- and north-facing beaches."
+        "text": "**Sunny and dry.** The wind eases from about 20 mph in the morning to 10–15 mph by late afternoon. Highs 82–85°. The long northeast swell keeps the Atlantic side at 10–11 ft and the north coast at 8–9 ft, so big surf hits east- and north-facing beaches."
       },
       {
         "title": "Friday 18",
-        "text": "**Calm air,** with wind of 5–10 mph turning south-southeast. Partly sunny, with a passing shower possible. The Atlantic side still runs about 10 ft in a long 13-second northeast swell, so the surf on east- and north-facing beaches is powerful. The west-coast bays should be calm and glassy, which makes them the best swimming of the week."
+        "text": "**Calm and sunny,** with light wind of 5–8 mph from the south-southeast and almost no chance of rain. The Atlantic side still runs about 10 ft in a long 13-second northeast swell, with powerful surf on the east- and north-facing beaches. The west-coast bays should be calm and glassy, which makes them the best swimming of the week."
       },
       {
         "title": "Rain",
-        "text": "No day looks like a washout. The chance of 0.25 in or more is under 1 in 10 every day. Brief showers come and go today and Wednesday, Thursday is close to dry, and Friday brings only a small chance of a passing shower."
+        "text": "Today brings the most showers left, with about a 1 in 5 chance of 0.25 in or more. Thursday and Friday are dry, with less than a 1 in 5 chance of even a passing shower."
       },
       {
         "title": "Sun, sea and UV",
@@ -69,10 +69,10 @@
       },
       {
         "title": "Best days",
-        "text": "**Swimming:** west and southwest beaches every day; best on Friday. **Boat trips:** Friday's light wind suits a short sail or snorkel along the sheltered west coast. Open water stays rough through Friday. **Windiest:** today and Wednesday. **Biggest surf:** Wednesday to Friday. **Driest:** Thursday."
+        "text": "**Swimming:** west and southwest beaches every day; best on Friday. **Sunshine:** Thursday and Friday. **Boat trips:** Friday's calm air suits a short sail or snorkel along the sheltered west coast. Open water stays rough through Friday. **Biggest surf:** today to Friday on the east and north coasts."
       }
     ],
-    "confidence": "**Today to Friday: high.** All forecasts agree on the timing of the wind and on the size of the swell.",
-    "fans": "Updated from the 00Z 15 December ECMWF runs and the 06Z 15 December GEFS waves. The GEFS point ensemble was not reachable this morning, so it is left out. The 27N–17N pressure difference along 60W holds at 8.6–10 mb until Thursday morning (IFS) under a 1040–1041 mb high near 37–41N, 37–50W. It then falls to 6 mb on Friday morning and 1 mb by Saturday. The IFS has 19–21 kt at Antigua until early Thursday, then 14 kt Thursday midday and 8–10 kt Friday.\n\nWind at Antigua, daily mean of the median member: ECMWF ENS 16–17 kt today and Wednesday, then 10 kt Thursday and 5 kt Friday (backing to 149°). AIFS ENS 17–18 kt, then 13 kt and 5 kt. ENS gusts are 28 kt (median) and 30 kt (windiest tenth) today and Wednesday.\n\nSeas from the wave ensembles (ECMWF ENS waves 00Z, 50 members; GEFS-Wave 06Z, 31 members), open water just off the east coast. Median daily highs: today 9.6 and 9.5 ft; Wednesday 10.9 and 10.2 ft (top tenth 11.8 and 11.6 ft); Thursday 10.5 and 9.5 ft; Friday 10.3 and 10.1 ft (was 9.9 and 9.6 ft). The chance of more than 8 ft is 100% in both systems every day. The swell is northeasterly (48–66°) from Wednesday, with a 13 s period on Friday. Off the south coast, seas run 8–9 ft from Wednesday to Friday.\n\nRain: the chance of 1 mm or more on Thursday is 2% in AIFS ENS and 16% in ENS, and on Friday 27–47%. The chance of 5 mm or more is 0% every day in both. Nothing tropical shows up in any run."
+    "confidence": "**Today to Friday: high.** All forecasts agree on the wind easing Thursday, the dry end to the week and the size of the swell.",
+    "fans": "Updated from the 00Z 16 December ECMWF runs and the 06Z 16 December GEFS. A 1040–1041 mb high near 37–38N, 38–44W keeps the 27N–17N pressure difference along 60W at 9 mb until Thursday morning (IFS). It falls to 5 mb by Friday morning and 1 mb by Saturday. The IFS has 19–20 kt at Antigua until early Thursday, 15 kt Thursday midday and 7–9 kt Friday.\n\nWind at Antigua, daily mean of the median member: GEFS 20 kt today, 13 kt Thursday and 6 kt Friday. ECMWF ENS 16 kt, 11 kt and 5 kt. AIFS ENS 17 kt, 13 kt and 5 kt. Friday's wind is from 131–146°.\n\nSeas from the wave ensembles (ECMWF ENS waves 00Z, 50 members; GEFS-Wave 06Z, 31 members), open water just off the east coast. Median daily highs: today 11.3 and 10.8 ft (top tenth 11.8 and 11.9 ft), Thursday 10.9 and 10.4 ft, Friday 10.4 and 10.3 ft. The swell is northeasterly (47–66°), with a period of 11 s on Thursday and 13 s on Friday. The north coast runs 8.5–9.7 ft today and 7.9–8.7 ft Friday.\n\nRain: the chance of 1 mm or more today is 98–100% across the three ensembles, and ENS has a 22% chance of 5 mm or more. Thursday is 0–18% and Friday 2–18%. Nothing tropical shows up in any run."
   }
 }
