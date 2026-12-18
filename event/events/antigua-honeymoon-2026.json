@@ -5,7 +5,7 @@
   "lat": 17.07,
   "lon": -61.8,
   "tz": "America/Antigua",
-  "start": "2026-12-17T07:00",
+  "start": "2026-12-18T07:00",
   "end": "2026-12-18T21:00",
   "kind": "beach",
   "marine": {
@@ -35,29 +35,25 @@
         "lon": -61.96
       }
     ],
-    "note": "Under east to east-northeast trade winds, the west and southwest beaches (Dickenson Bay, Runaway Bay, Jolly Harbour, Valley Church, Ffryes, Darkwood) sit in the lee and stay calm to moderate even on the roughest days. East-facing beaches (Half Moon Bay, Long Bay) take the full trade-wind swell, with pounding surf and rip currents through Friday. A long northeast swell also brings big surf to north-facing beaches through Friday. Trips to Barbuda and around the island cross open water."
+    "note": "Under east to east-northeast trade winds, the west and southwest beaches (Dickenson Bay, Runaway Bay, Jolly Harbour, Valley Church, Ffryes, Darkwood) sit in the lee and stay calm to moderate even on the roughest days. East-facing beaches (Half Moon Bay, Long Bay) take the full trade-wind swell, with pounding surf and rip currents today. A long northeast swell also brings big surf to north-facing beaches today. Trips to Barbuda and around the island cross open water."
   },
   "briefing": {
-    "issued": "2026-12-17T09:00",
+    "issued": "2026-12-18T09:00",
     "tzabbr": "AST",
     "open": true,
-    "headline": "Sunny and dry for the last two days. The breeze eases through today, from about 20 mph this morning to 10 mph by evening, and Friday is calm. The long northeast swell keeps the Atlantic side at 10–11 ft through Friday, so the west-coast bays are the place to swim, and Friday should be glassy there.",
+    "headline": "Calm, sunny and dry for the last day, with only a light southeast breeze. A long northeast swell still sends 10–11 ft seas onto the Atlantic side, but the west-coast bays should be glassy, the best swimming of the week.",
     "sections": [
       {
         "title": "What changed since yesterday",
-        "text": "Little has changed. The wind now drops a little sooner today, and the swell holds near 10–11 ft on the Atlantic side rather than easing on Friday."
+        "text": "Nothing of note. The last small chance of a shower has gone, and the swell holds near 10–11 ft on the Atlantic side."
       },
       {
         "title": "Today",
-        "text": "**Sunny and dry,** with less than a 1 in 10 chance of a passing shower. The east-northeast breeze runs about 20 mph in the early morning, with gusts near 30 mph, and eases to around 10 mph by evening. Highs 82–84°. Seas run 10–11 ft on the Atlantic side and about 9 ft off the north and south coasts, with big surf and rip currents on east- and north-facing beaches. **The west and southwest bays are the place to swim.**"
-      },
-      {
-        "title": "Friday 18",
-        "text": "**Calm and sunny,** with light wind of 5–8 mph from the east-southeast to southeast and only a small chance of a brief shower. Highs 81–84°. The swell lengthens to about 13 seconds and keeps the Atlantic side near 10–11 ft, with powerful surf on east- and north-facing beaches. The west-coast bays should be calm and glassy, which makes them the best swimming of the week."
+        "text": "**Calm and sunny,** with light wind of 5–8 mph from the southeast and no rain expected. Highs 81–84°, and it feels warmer than earlier in the week without the trade-wind breeze. The long 13-second northeast swell keeps the Atlantic side near 10–11 ft and the north and south coasts near 8–9 ft, with powerful surf and rip currents on east- and north-facing beaches. **The west-coast bays should be calm and glassy, the best swimming of the week.**"
       },
       {
         "title": "Rain",
-        "text": "Both days are dry. The chance of even a brief shower is under 1 in 10 today and about 1 in 10 on Friday."
+        "text": "Dry. No forecast shows rain today."
       },
       {
         "title": "Sun, sea and UV",
@@ -65,10 +61,10 @@
       },
       {
         "title": "Best days",
-        "text": "**Swimming:** west and southwest beaches both days; best on Friday. **Sunshine:** both days. **Boat trips:** Friday's calm air suits a short sail or snorkel along the sheltered west coast. Open water stays rough with the big swell. **Biggest surf:** east and north coasts both days."
+        "text": "**Swimming and snorkelling:** the sheltered west and southwest beaches. **Boat trips:** the calm air suits a short sail along the west coast. Open water stays rough with the big swell. **Biggest surf:** east and north coasts."
       }
     ],
-    "confidence": "**Today and Friday: high.** All forecasts agree on the dry, easing weather and the size of the swell.",
-    "fans": "Updated from the 00Z 17 December ECMWF runs and the 06Z 17 December GEFS. The high has slipped east to near 36–37N, 29–30W, and the 27N–17N pressure difference along 60W falls from 8 mb early today to 6 mb this evening and 1 mb by Friday evening (IFS). The IFS has 19 kt at Antigua early today, 9 kt this evening and 6–7 kt Friday.\n\nWind at Antigua, daily mean of the median member: GEFS 13 kt today and 6 kt Friday, ECMWF ENS 11 kt and 5 kt, AIFS ENS 11 kt and 5 kt. GEFS gusts peak near 24 kt today. Friday's wind is from 120–134°.\n\nSeas from the wave ensembles (ECMWF ENS waves 00Z, 50 members; GEFS-Wave 06Z, 31 members). Off the east coast, the median daily high is 10.2 and 10.4 ft today and 10.5 and 10.1 ft Friday. In open water to the northeast it is 11.1 and 10.6 ft today and 11.3 and 10.7 ft Friday. Every member is above 8 ft off the east coast on both days. The swell is from 47–58°, with a period of 11 s today and 13 s Friday. The south coast runs 8–9 ft, the north coast 8–9 ft and the west coast 7–9 ft.\n\nRain: the chance of 1 mm or more is 0–8% today and 2–20% Friday across the three ensembles, with no member reaching 5 mm. Nothing tropical shows up in any run."
+    "confidence": "**Today: high.** All forecasts agree on light wind, dry weather and the size of the swell.",
+    "fans": "Updated from the 00Z 18 December ECMWF runs and the 06Z 18 December GEFS. The high sits far to the east near 34N 35W, and the 27N–17N pressure difference along 60W is 4 mb at 00Z and 2 mb at 12Z (IFS), with 6–7 kt at Antigua.\n\nWind at Antigua, daily mean of the median member: GEFS 5 kt, ECMWF ENS 5 kt, AIFS ENS 4 kt, from 121–131°. GEFS gusts peak near 8 kt.\n\nSeas from the wave ensembles (ECMWF ENS waves 00Z, 50 members; GEFS-Wave 06Z, 31 members). Off the east coast, the median daily high is 10.5 and 10.1 ft; in open water to the northeast it is 11.2 and 10.7 ft. The swell is from 48–50° with a 13 s period. The south coast runs 8–9 ft, the north coast 8–8.5 ft and the west coast 6.7–8 ft.\n\nRain: no member of any ensemble has 1 mm or more today."
   }
 }
